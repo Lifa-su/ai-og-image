@@ -3,558 +3,512 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OG Image Generator - AI-Powered Open Graph Images</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;700;900&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>AI OG Image Generator</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖼️</text></svg>">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0a0a0f;--surface:#13131a;--surface2:#1a1a24;--border:#2a2a3a;--text:#e4e4ef;--text2:#8888a0;--accent:#6c5ce7;--accent2:#a29bfe;--success:#00b894;--warning:#fdcb6e;--danger:#e17055;--radius:12px}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
-.app{display:grid;grid-template-columns:380px 1fr;grid-template-rows:auto 1fr;min-height:100vh}
-@media(max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}}
-.header{grid-column:1/-1;padding:14px 24px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
-.logo span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.header-actions{display:flex;gap:8px;flex-wrap:wrap}
-.sidebar{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.sidebar::-webkit-scrollbar{width:4px}
-.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
-.main{padding:24px;overflow-y:auto;display:flex;flex-direction:column;gap:24px;align-items:center}
-.section{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;width:100%}
-.section-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;gap:6px}
-.form-group{margin-bottom:12px}
-.form-group:last-child{margin-bottom:0}
-.form-group label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--text2)}
-input[type="text"],input[type="number"],textarea,select{width:100%;padding:9px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;transition:border-color .2s}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a2e;--border:#2a2a3e;--text:#e4e4ef;--text2:#8888a0;--accent:#6c5ce7;--accent2:#a29bfe;--danger:#ff6b6b;--success:#51cf66;--radius:12px;--font-sans:'Inter',system-ui,-apple-system,sans-serif}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap');
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+a{color:var(--accent2);text-decoration:none}
+
+/* Header */
+.header{padding:20px 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--surface)}
+.header h1{font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px}
+.header h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.badge{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--accent);color:#fff;font-weight:600}
+
+/* Layout */
+.app{display:grid;grid-template-columns:360px 1fr;min-height:calc(100vh - 65px)}
+@media(max-width:900px){.app{grid-template-columns:1fr;}.preview-section{order:-1}}
+
+/* Sidebar */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:24px;overflow-y:auto;max-height:calc(100vh - 65px)}
+.section{margin-bottom:24px}
+.section-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--text2);margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--text)}
+input[type="text"],input[type="url"],textarea,select{width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-family:inherit;transition:border-color .2s}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
-textarea{resize:vertical;min-height:56px}
+textarea{resize:vertical;min-height:70px}
 select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238888a0' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
-.btn{padding:9px 16px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover{background:#5b4bd5;transform:translateY(-1px)}
+select option{background:var(--surface2);color:var(--text)}
+.field{margin-bottom:16px}
+.row{display:flex;gap:12px}
+.row .field{flex:1}
+
+/* Color picker */
+.color-row{display:flex;gap:10px;align-items:center}
+.color-row input[type="color"]{width:40px;height:40px;border:2px solid var(--border);border-radius:8px;cursor:pointer;background:none;padding:2px}
+.color-row input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+.color-row input[type="color"]::-webkit-color-swatch{border:none;border-radius:5px}
+.color-row input[type="text"]{flex:1}
+
+/* Template cards */
+.templates{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tpl-card{padding:12px 8px;border:2px solid var(--border);border-radius:10px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface2);font-size:12px;font-weight:500}
+.tpl-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tpl-card.active{border-color:var(--accent);background:rgba(108,92,231,.15)}
+.tpl-card .icon{font-size:24px;margin-bottom:4px}
+
+/* Logo upload */
+.logo-upload{display:flex;gap:8px;align-items:stretch}
+.logo-upload input[type="url"]{flex:1}
+.upload-btn{padding:10px 16px;background:var(--surface2);border:1px dashed var(--border);border-radius:8px;color:var(--text2);cursor:pointer;font-size:13px;white-space:nowrap;transition:all .2s;display:flex;align-items:center;gap:6px}
+.upload-btn:hover{border-color:var(--accent);color:var(--accent2)}
+.logo-preview{margin-top:8px;display:flex;align-items:center;gap:8px}
+.logo-preview img{width:40px;height:40px;border-radius:8px;object-fit:contain;background:var(--surface2);padding:4px}
+.logo-preview .remove{color:var(--danger);cursor:pointer;font-size:12px}
+
+/* Buttons */
+.btn{padding:12px 24px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#8b5cf6);color:#fff;width:100%}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(108,92,231,.4)}
 .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
 .btn-secondary:hover{border-color:var(--accent)}
-.btn-success{background:var(--success);color:#fff}
-.btn-sm{padding:6px 12px;font-size:12px}
-.btn-block{width:100%;justify-content:center}
-.template-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.template-card{padding:10px;background:var(--bg);border:2px solid var(--border);border-radius:8px;cursor:pointer;text-align:center;transition:all .2s;font-size:12px}
-.template-card:hover{border-color:var(--accent2)}
-.template-card.active{border-color:var(--accent);background:rgba(108,92,231,.1)}
-.template-card .icon{font-size:22px;margin-bottom:2px}
-.template-card .name{font-weight:600;font-size:12px}
-.gradient-row{display:flex;gap:6px;flex-wrap:wrap}
-.gradient-swatch{width:36px;height:24px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:all .2s}
-.gradient-swatch:hover,.gradient-swatch.active{border-color:#fff;transform:scale(1.1)}
-.color-input-wrap{position:relative;width:36px;height:36px;flex-shrink:0}
-.color-input-wrap input[type="color"]{width:100%;height:100%;border:none;padding:0;cursor:pointer;border-radius:8px;background:none}
-.range-row{display:flex;align-items:center;gap:8px}
-.range-row input[type="range"]{flex:1;accent-color:var(--accent);height:4px}
-.range-row .range-val{font-size:11px;color:var(--text2);min-width:36px;text-align:right}
-.align-row{display:flex;gap:4px}
-.align-btn{padding:6px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--text2);font-size:13px;transition:all .2s}
-.align-btn:hover{border-color:var(--accent2)}
-.align-btn.active{border-color:var(--accent);color:var(--text);background:rgba(108,92,231,.15)}
-.upload-zone{border:2px dashed var(--border);border-radius:8px;padding:14px;text-align:center;cursor:pointer;transition:all .2s;font-size:12px;color:var(--text2)}
-.upload-zone:hover{border-color:var(--accent);color:var(--text)}
-.upload-zone.has-file{border-color:var(--success);background:rgba(0,184,148,.05)}
-.canvas-wrapper{position:relative;width:100%;max-width:720px;aspect-ratio:1200/630;border-radius:var(--radius);overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.4)}
-.canvas-wrapper canvas{width:100%;height:100%;display:block}
-.export-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.tab-row{display:flex;gap:4px;margin-bottom:8px}
-.tab-btn{padding:8px 16px;background:var(--bg);border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .2s;font-family:inherit}
-.tab-btn:hover{border-color:var(--accent2)}
-.tab-btn.active{border-color:var(--accent);color:var(--text);background:rgba(108,92,231,.15)}
-.preview-section{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;width:100%;max-width:1100px}
-.social-preview{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;flex:1;min-width:280px;max-width:350px}
-.social-preview .preview-header{padding:8px 12px;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
-.social-preview .preview-img{width:100%;aspect-ratio:1.91/1;background:#222;overflow:hidden}
-.social-preview .preview-img img{width:100%;height:100%;object-fit:cover;display:block}
-.social-preview .preview-meta{padding:10px 12px;font-size:11px;color:var(--text2)}
-.social-preview .preview-meta .ptitle{font-size:13px;color:var(--text);font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.batch-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
-.batch-item{background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer;transition:all .2s}
-.batch-item:hover{border-color:var(--accent)}
-.batch-item img{width:100%;aspect-ratio:1200/630;object-fit:cover;display:block}
-.batch-item .batch-label{padding:6px 8px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hidden{display:none!important}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);padding:12px 20px;border-radius:10px;font-size:13px;z-index:9999;transition:transform .3s;pointer-events:none}
-.toast.show{transform:translateX(-50%) translateY(0)}
-.toast.success{border-color:var(--success)}
-.toast.error{border-color:var(--danger)}
-.toast.warning{border-color:var(--warning)}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center}
-.modal-overlay.show{display:flex}
-.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:420px;width:90%}
-.ai-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:linear-gradient(135deg,rgba(108,92,231,.2),rgba(162,155,254,.2));border:1px solid rgba(108,92,231,.3);border-radius:6px;font-size:11px;color:var(--accent2)}
+.btn-group{display:flex;gap:8px;margin-top:8px}
+.btn-group .btn{flex:1;justify-content:center}
+
+/* Preview */
+.preview-section{padding:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);overflow:auto}
+.canvas-wrapper{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.5);max-width:100%}
+.canvas-wrapper canvas{display:block;max-width:100%;height:auto}
+.canvas-info{margin-top:16px;font-size:12px;color:var(--text2);text-align:center}
+
+/* Range slider */
+input[type="range"]{width:100%;height:6px;-webkit-appearance:none;background:var(--surface2);border-radius:3px;outline:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 24px;background:var(--success);color:#fff;border-radius:10px;font-size:14px;font-weight:500;transform:translateY(100px);opacity:0;transition:all .3s;z-index:999}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text2)}
 </style>
 </head>
-
 <body>
+
+<div class="header">
+  <h1>🖼️ <span>OG Image Generator</span></h1>
+  <span class="badge">FREE</span>
+</div>
+
 <div class="app">
-<header class="header">
-  <div class="logo">
-    <svg viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="8" fill="url(#lg)"/><text x="16" y="22" text-anchor="middle" fill="#fff" font-size="16" font-weight="800" font-family="Inter">OG</text><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6c5ce7"/><stop offset="100%" stop-color="#a29bfe"/></linearGradient></defs></svg>
-    <span>OG Image Generator</span>
-  </div>
-  <div class="header-actions">
-    <button class="btn btn-secondary btn-sm" onclick="showApiKeyModal()">🔑 API Key</button>
-    <button class="btn btn-primary btn-sm" onclick="exportImage('png')">⬇ PNG</button>
-    <button class="btn btn-success btn-sm" onclick="exportImage('jpeg')">⬇ JPEG</button>
-  </div>
-</header>
+  <div class="sidebar">
+    <!-- Template -->
+    <div class="section">
+      <div class="section-title">Template</div>
+      <div class="templates">
+        <div class="tpl-card active" data-tpl="blog" onclick="setTemplate('blog')">
+          <div class="icon">📝</div>Blog
+        </div>
+        <div class="tpl-card" data-tpl="product" onclick="setTemplate('product')">
+          <div class="icon">🚀</div>Product
+        </div>
+        <div class="tpl-card" data-tpl="event" onclick="setTemplate('event')">
+          <div class="icon">🎉</div>Event
+        </div>
+      </div>
+    </div>
 
-<aside class="sidebar">
-  <!-- Template -->
-  <div class="section">
-    <div class="section-title">🎨 Template</div>
-    <div class="template-grid">
-      <div class="template-card active" data-tpl="blog" onclick="selectTemplate('blog')"><div class="icon">📝</div><div class="name">Blog Post</div></div>
-      <div class="template-card" data-tpl="product" onclick="selectTemplate('product')"><div class="icon">📦</div><div class="name">Product</div></div>
-      <div class="template-card" data-tpl="landing" onclick="selectTemplate('landing')"><div class="icon">🚀</div><div class="name">Landing Page</div></div>
-      <div class="template-card" data-tpl="github" onclick="selectTemplate('github')"><div class="icon">💻</div><div class="name">GitHub</div></div>
+    <!-- Content -->
+    <div class="section">
+      <div class="section-title">Content</div>
+      <div class="field">
+        <label for="title">Title</label>
+        <input type="text" id="title" placeholder="Your awesome title here" value="Build Beautiful OG Images" oninput="render()">
+      </div>
+      <div class="field">
+        <label for="desc">Description</label>
+        <textarea id="desc" placeholder="A short description..." oninput="render()">Create stunning Open Graph images for your website in seconds. No design skills needed.</textarea>
+      </div>
+      <div class="field">
+        <label for="author">Author / Brand</label>
+        <input type="text" id="author" placeholder="@username or brand name" value="OG Image Generator" oninput="render()">
+      </div>
     </div>
-  </div>
 
-  <!-- Content -->
-  <div class="section">
-    <div class="section-title">✏️ Content</div>
-    <div class="form-group">
-      <label>Title</label>
-      <input type="text" id="titleInput" value="Your Amazing Blog Post Title Goes Here" placeholder="Enter title...">
+    <!-- Logo -->
+    <div class="section">
+      <div class="section-title">Logo</div>
+      <div class="logo-upload">
+        <input type="url" id="logoUrl" placeholder="https://example.com/logo.png" oninput="loadLogoFromUrl()">
+        <label class="upload-btn" for="logoFile">📁 Upload
+          <input type="file" id="logoFile" accept="image/*" style="display:none" onchange="loadLogoFromFile(event)">
+        </label>
+      </div>
+      <div class="logo-preview" id="logoPreview" style="display:none">
+        <img id="logoImg" src="" alt="Logo">
+        <span>Logo loaded</span>
+        <span class="remove" onclick="removeLogo()">✕ Remove</span>
+      </div>
     </div>
-    <div class="form-group">
-      <label>Description</label>
-      <textarea id="descInput" placeholder="Brief description...">A brief description of your content that will appear on the OG image.</textarea>
-    </div>
-    <div class="form-group">
-      <label>Author / Brand</label>
-      <input type="text" id="authorInput" placeholder="John Doe or Acme Inc">
-    </div>
-    <div class="form-group">
-      <label>Website URL</label>
-      <input type="text" id="urlInput" placeholder="example.com">
-    </div>
-  </div>
 
-  <!-- Typography -->
-  <div class="section">
-    <div class="section-title">🔤 Typography</div>
-    <div class="form-group">
-      <label>Font Family</label>
-      <select id="fontFamily">
-        <option value="Inter">Inter</option>
-        <option value="Playfair Display">Playfair Display</option>
-        <option value="Space Grotesk">Space Grotesk</option>
-        <option value="JetBrains Mono">JetBrains Mono</option>
-        <option value="Poppins">Poppins</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label>Title Size</label>
-      <div class="range-row">
-        <input type="range" id="titleSize" min="28" max="72" value="48">
-        <span class="range-val" id="titleSizeVal">48px</span>
+    <!-- Style -->
+    <div class="section">
+      <div class="section-title">Style</div>
+      <div class="field">
+        <label>Background Color</label>
+        <div class="color-row">
+          <input type="color" id="bgColor" value="#1a1a2e" oninput="syncColor('bgColor');render()">
+          <input type="text" id="bgColorText" value="#1a1a2e" oninput="syncColorText('bgColor');render()">
+        </div>
       </div>
-    </div>
-    <div class="form-group">
-      <label>Description Size</label>
-      <div class="range-row">
-        <input type="range" id="descSize" min="12" max="32" value="20">
-        <span class="range-val" id="descSizeVal">20px</span>
+      <div class="field">
+        <label>Accent Color</label>
+        <div class="color-row">
+          <input type="color" id="accentColor" value="#6c5ce7" oninput="syncColor('accentColor');render()">
+          <input type="text" id="accentColorText" value="#6c5ce7" oninput="syncColorText('accentColor');render()">
+        </div>
       </div>
-    </div>
-    <div class="form-group">
-      <label>Text Color</label>
-      <div class="range-row">
-        <div class="color-input-wrap"><input type="color" id="textColor" value="#ffffff"></div>
-        <span class="range-val" id="textColorHex">#ffffff</span>
+      <div class="field">
+        <label>Text Color</label>
+        <div class="color-row">
+          <input type="color" id="textColor" value="#ffffff" oninput="syncColor('textColor');render()">
+          <input type="text" id="textColorText" value="#ffffff" oninput="syncColorText('textColor');render()">
+        </div>
       </div>
-    </div>
-    <div class="form-group">
-      <label>Text Align</label>
-      <div class="align-row">
-        <button class="align-btn active" data-align="left" onclick="setAlign('left')">⬅ Left</button>
-        <button class="align-btn" data-align="center" onclick="setAlign('center')">↔ Center</button>
-        <button class="align-btn" data-align="right" onclick="setAlign('right')">➡ Right</button>
+      <div class="row">
+        <div class="field">
+          <label for="fontFamily">Title Font</label>
+          <select id="fontFamily" onchange="render()">
+            <option value="Inter" selected>Inter</option>
+            <option value="Playfair Display">Playfair Display</option>
+            <option value="Space Grotesk">Space Grotesk</option>
+            <option value="JetBrains Mono">JetBrains Mono</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fontSize">Title Size</label>
+          <input type="range" id="fontSize" min="28" max="72" value="48" oninput="render()">
+        </div>
       </div>
-    </div>
-  </div>
-
-  <!-- Background -->
-  <div class="section">
-    <div class="section-title">🖼 Background</div>
-    <div class="form-group">
-      <label>Type</label>
-      <select id="bgType">
-        <option value="gradient">Gradient</option>
-        <option value="solid">Solid Color</option>
-        <option value="pattern">Pattern + Gradient</option>
-      </select>
-    </div>
-    <div id="gradientOptions">
-      <div class="form-group">
-        <label>Gradient Presets</label>
-        <div class="gradient-row" id="gradientPresets"></div>
-      </div>
-    </div>
-    <div id="solidOptions" class="hidden">
-      <div class="form-group">
-        <label>Color</label>
-        <div class="color-input-wrap"><input type="color" id="bgSolidColor" value="#6c5ce7"></div>
-      </div>
-    </div>
-    <div id="patternOptions" class="hidden">
-      <div class="form-group">
-        <label>Pattern</label>
-        <select id="patternType">
-          <option value="dots">Dots</option>
+      <div class="field">
+        <label>Background Pattern</label>
+        <select id="pattern" onchange="render()">
+          <option value="none">None</option>
+          <option value="dots" selected>Dots</option>
           <option value="grid">Grid</option>
           <option value="diagonal">Diagonal Lines</option>
           <option value="waves">Waves</option>
-          <option value="circles">Circles</option>
+          <option value="gradient">Gradient Orbs</option>
         </select>
       </div>
     </div>
-    <div class="form-group">
-      <label>Overlay Opacity</label>
-      <div class="range-row">
-        <input type="range" id="overlayOpacity" min="0" max="0.8" step="0.05" value="0.3">
-        <span class="range-val" id="overlayVal">30%</span>
-      </div>
-    </div>
-  </div>
 
-  <!-- Logo -->
-  <div class="section">
-    <div class="section-title">🖼 Logo / Avatar</div>
-    <div class="upload-zone" id="logoUpload">📁 Drop logo here or click to upload<br><small>PNG, JPG, SVG · Square recommended</small></div>
-    <input type="file" id="logoFileInput" accept="image/*" style="display:none">
-    <div class="form-group" style="margin-top:8px">
-      <label>Logo Size</label>
-      <div class="range-row">
-        <input type="range" id="logoSize" min="30" max="120" value="60">
-        <span class="range-val" id="logoSizeVal">60px</span>
-      </div>
-    </div>
-    <button class="btn btn-secondary btn-sm btn-block" onclick="removeLogo()">Remove Logo</button>
-  </div>
-
-  <!-- AI -->
-  <div class="section">
-    <div class="section-title">🤖 AI Assistant <span class="ai-badge">DeepSeek</span></div>
-    <button class="btn btn-primary btn-block" onclick="getAISuggestion()">✨ Get AI Layout Suggestion</button>
-    <p style="font-size:11px;color:var(--text2);margin-top:6px;text-align:center">Analyzes your content and suggests optimal layout</p>
-  </div>
-</aside>
-
-<main class="main">
-  <!-- Tabs -->
-  <div style="width:100%;max-width:720px">
-    <div class="tab-row">
-      <button class="tab-btn active" data-tab="single" onclick="switchTab('single')">🖼 Single</button>
-      <button class="tab-btn" data-tab="batch" onclick="switchTab('batch')">📦 Batch</button>
-    </div>
-  </div>
-
-  <!-- Canvas -->
-  <div id="singleSection" style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%">
-    <div class="canvas-wrapper"><canvas id="ogCanvas"></canvas></div>
-    <div class="export-row">
-      <button class="btn btn-primary" onclick="exportImage('png')">⬇ Export PNG</button>
-      <button class="btn btn-success" onclick="exportImage('jpeg')">⬇ Export JPEG</button>
-      <button class="btn btn-secondary" onclick="copyToClipboard()">📋 Copy to Clipboard</button>
-    </div>
-  </div>
-
-  <!-- Batch -->
-  <div id="batchSection" class="hidden" style="width:100%;max-width:720px">
+    <!-- Export -->
     <div class="section">
-      <div class="section-title">📦 Batch Generation</div>
-      <p style="font-size:12px;color:var(--text2);margin-bottom:8px">One title per line. Uses current template & style.</p>
-      <textarea id="batchTitles" style="min-height:100px" placeholder="First Blog Post Title&#10;Second Blog Post Title&#10;Third Blog Post Title"></textarea>
-      <button class="btn btn-primary btn-block" style="margin-top:8px" onclick="generateBatch()">🚀 Generate All</button>
-      <button class="btn btn-secondary btn-block" style="margin-top:4px" onclick="downloadAllBatch()">⬇ Download All as ZIP</button>
+      <div class="section-title">Export</div>
+      <button class="btn btn-primary" onclick="exportPNG()">⬇ Download PNG (1200×630)</button>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="copyToClipboard()">📋 Copy</button>
+        <button class="btn btn-secondary" onclick="randomize()">🎲 Random</button>
+      </div>
     </div>
-    <div class="batch-results" id="batchResults"></div>
   </div>
 
-  <!-- Social Previews -->
-  <div class="section" style="max-width:1100px">
-    <div class="section-title">👁 Social Media Preview</div>
-    <div class="preview-section">
-      <div class="social-preview">
-        <div class="preview-header">𝕏 Twitter / X</div>
-        <div class="preview-img"><img id="twitterPreviewImg" alt="preview"></div>
-        <div class="preview-meta"><div class="ptitle" id="twitterTitle">Your Title</div><div id="twitterUrl">example.com</div></div>
-      </div>
-      <div class="social-preview">
-        <div class="preview-header">📘 Facebook</div>
-        <div class="preview-img"><img id="facebookPreviewImg" alt="preview"></div>
-        <div class="preview-meta"><div class="ptitle" id="facebookTitle">Your Title</div><div id="facebookUrl">example.com</div></div>
-      </div>
-      <div class="social-preview">
-        <div class="preview-header">💼 LinkedIn</div>
-        <div class="preview-img"><img id="linkedinPreviewImg" alt="preview"></div>
-        <div class="preview-meta"><div class="ptitle" id="linkedinTitle">Your Title</div><div id="linkedinUrl">example.com</div></div>
-      </div>
+  <div class="preview-section">
+    <div class="canvas-wrapper">
+      <canvas id="canvas" width="1200" height="630"></canvas>
     </div>
+    <div class="canvas-info">1200 × 630px — Open Graph standard</div>
   </div>
-</main>
 </div>
 
-<!-- Toast -->
 <div class="toast" id="toast"></div>
 
-<!-- API Key Modal -->
-<div class="modal-overlay" id="apiKeyModal">
-<div class="modal">
-  <h3 style="margin-bottom:12px;font-size:16px">🔑 DeepSeek API Key</h3>
-  <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Enter your DeepSeek API key for AI layout suggestions. Get one at <a href="https://platform.deepseek.com" target="_blank" style="color:var(--accent2)">platform.deepseek.com</a></p>
-  <div style="display:flex;gap:8px">
-    <input type="password" id="apiKeyInput" placeholder="sk-..." style="flex:1">
-    <button class="btn btn-primary btn-sm" onclick="saveApiKey()">Save</button>
-  </div>
-  <button class="btn btn-secondary btn-sm btn-block" style="margin-top:8px" onclick="closeApiKeyModal()">Cancel</button>
-</div>
-</div>
-
 <script>
-const W=1200,H=630,canvas=document.getElementById('ogCanvas'),ctx=canvas.getContext('2d');
-canvas.width=W;canvas.height=H;
+const C = document.getElementById('canvas');
+const ctx = C.getContext('2d');
+let logoImage = null;
 
-let state={template:'blog',title:'Your Amazing Blog Post Title Goes Here',description:'A brief description that appears on the OG image preview.',author:'',url:'',fontFamily:'Inter',titleSize:48,descSize:20,bgType:'gradient',bgGradient:['#6c5ce7','#a29bfe'],bgSolid:'#6c5ce7',bgPattern:'dots',textColor:'#ffffff',textAlign:'left',logoImg:null,logoSize:60,overlayOpacity:0.3};
-
-const gradientPresets=[['#6c5ce7','#a29bfe'],['#00b894','#00cec9'],['#e17055','#fdcb6e'],['#0984e3','#74b9ff'],['#d63031','#e17055'],['#2d3436','#636e72'],['#6c5ce7','#fd79a8'],['#00b894','#55efc4'],['#0984e3','#6c5ce7'],['#fdcb6e','#e17055']];
-
-const templates={
-  blog:{name:'Blog Post',defaults:{titleSize:48,descSize:20,bgGradient:['#6c5ce7','#a29bfe'],textAlign:'left',fontFamily:'Inter'}},
-  product:{name:'Product Page',defaults:{titleSize:52,descSize:18,bgGradient:['#00b894','#00cec9'],textAlign:'center',fontFamily:'Inter'}},
-  landing:{name:'Landing Page',defaults:{titleSize:56,descSize:22,bgGradient:['#e17055','#fdcb6e'],textAlign:'center',fontFamily:'Poppins'}},
-  github:{name:'GitHub Project',defaults:{titleSize:44,descSize:18,bgGradient:['#2d3436','#636e72'],textAlign:'left',fontFamily:'JetBrains Mono'}}
+const templates = {
+  blog: { bg:'#1a1a2e', accent:'#6c5ce7', text:'#ffffff', pattern:'dots', font:'Inter', title:'Build Beautiful OG Images', desc:'Create stunning Open Graph images for your website in seconds. No design skills needed.', author:'OG Image Generator' },
+  product: { bg:'#0f172a', accent:'#3b82f6', text:'#f8fafc', pattern:'gradient', font:'Space Grotesk', title:'Ship Your Product Today', desc:'The fastest way to launch your next big idea. Built for developers who move fast.', author:'ProductHQ' },
+  event: { bg:'#1c1917', accent:'#f59e0b', text:'#fef3c7', pattern:'waves', font:'Playfair Display', title:'Tech Conference 2025', desc:'Join 5,000+ developers for three days of talks, workshops, and networking.', author:'DevConf' }
 };
 
-function drawBg(){
-  if(state.bgType==='solid'){ctx.fillStyle=state.bgSolid;ctx.fillRect(0,0,W,H);return}
-  const g=ctx.createLinearGradient(0,0,W,H);
-  g.addColorStop(0,state.bgGradient[0]);g.addColorStop(1,state.bgGradient[1]);
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  if(state.bgType==='pattern')drawPattern(state.bgPattern);
-}
-
-function drawPattern(t){
-  ctx.save();ctx.globalAlpha=0.08;ctx.strokeStyle='#fff';ctx.fillStyle='#fff';
-  if(t==='dots'){for(let x=20;x<W;x+=30)for(let y=20;y<H;y+=30){ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill()}}
-  else if(t==='grid'){ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}
-  else if(t==='diagonal'){ctx.lineWidth=1;for(let i=-H;i<W+H;i+=30){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+H,H);ctx.stroke()}}
-  else if(t==='waves'){ctx.lineWidth=2;for(let r=0;r<H;r+=40){ctx.beginPath();for(let x=0;x<=W;x+=5)ctx.lineTo(x,r+Math.sin(x*0.02+r)*15);ctx.stroke()}}
-  else if(t==='circles'){ctx.lineWidth=1.5;for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(W*((i*37+100)%W)/W,H*((i*53+80)%H)/H,50+((i*29)%150),0,Math.PI*2);ctx.stroke()}}
-  ctx.restore();
-}
-
-function wrapText(text,maxW,font){
-  ctx.font=font;const words=text.split(' '),lines=[];let line='';
-  for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}
-  if(line)lines.push(line);return lines;
-}
-
-function drawText(text,x,y,font,color,maxW,lh,align){
-  ctx.font=font;ctx.fillStyle=color;const a=align||state.textAlign;ctx.textAlign=a;ctx.textBaseline='top';
-  const lines=wrapText(text,maxW,font);
-  for(let i=0;i<lines.length;i++){let dx=x;if(a==='center')dx=x+maxW/2;else if(a==='right')dx=x+maxW;ctx.fillText(lines[i],dx,y+i*lh)}
-  return lines.length*lh;
-}
-
-function drawLogo(x,y,s){
-  if(!state.logoImg)return;ctx.save();ctx.beginPath();ctx.roundRect(x,y,s,s,s*0.15);ctx.clip();ctx.drawImage(state.logoImg,x,y,s,s);ctx.restore();
-}
-
-function renderBlog(){
-  drawBg();
-  ctx.fillStyle='rgba(0,0,0,'+state.overlayOpacity+')';ctx.fillRect(0,H*0.65,W,H*0.35);
-  const p=80;let y=100;
-  if(state.logoImg){drawLogo(p,y,state.logoSize);y+=state.logoSize+20}
-  y+=drawText(state.title,p,y,'800 '+state.titleSize+'px "'+state.fontFamily+'"',state.textColor,W-p*2,state.titleSize*1.2)+12;
-  if(state.description)drawText(state.description,p,y,'400 '+state.descSize+'px "'+state.fontFamily+'"',state.textColor+'cc',W-p*2,state.descSize*1.5);
-  if(state.author||state.url){ctx.font='500 16px "'+state.fontFamily+'"';ctx.fillStyle=state.textColor+'99';ctx.textAlign=state.textAlign;ctx.textBaseline='top';
-    const info=[state.author,state.url].filter(Boolean).join(' \u00b7 ');let ix=p;if(state.textAlign==='center')ix=W/2;else if(state.textAlign==='right')ix=W-p;ctx.fillText(info,ix,H-60)}
-}
-
-function renderProduct(){
-  drawBg();
-  ctx.save();ctx.globalAlpha=0.1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(W*0.85,H*0.2,200,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(W*0.1,H*0.8,150,0,Math.PI*2);ctx.fill();ctx.restore();
-  const p=100;let y=H*0.15;
-  if(state.logoImg){drawLogo((W-state.logoSize)/2,y,state.logoSize);y+=state.logoSize+24}
-  y+=drawText(state.title,p,y,'700 '+state.titleSize+'px "'+state.fontFamily+'"',state.textColor,W-p*2,state.titleSize*1.15,'center')+16;
-  if(state.description)drawText(state.description,p+40,y,'400 '+state.descSize+'px "'+state.fontFamily+'"',state.textColor+'cc',W-(p+40)*2,state.descSize*1.5,'center');
-  if(state.url){ctx.font='500 16px "'+state.fontFamily+'"';ctx.fillStyle=state.textColor+'88';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(state.url,W/2,H-50)}
-}
-
-function renderLanding(){
-  drawBg();
-  const ov=ctx.createLinearGradient(0,0,0,H);ov.addColorStop(0,'rgba(0,0,0,0)');ov.addColorStop(1,'rgba(0,0,0,0.4)');ctx.fillStyle=ov;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle=state.textColor;ctx.fillRect(W/2-40,80,80,4);
-  const p=120;let y=120;
-  if(state.logoImg){drawLogo((W-state.logoSize)/2,y,state.logoSize);y+=state.logoSize+30}
-  y+=drawText(state.title,p,y,'900 '+state.titleSize+'px "'+state.fontFamily+'"',state.textColor,W-p*2,state.titleSize*1.15,'center')+20;
-  if(state.description)drawText(state.description,p+20,y,'300 '+state.descSize+'px "'+state.fontFamily+'"',state.textColor+'dd',W-(p+20)*2,state.descSize*1.5,'center');
-  if(state.author){ctx.font='600 18px "'+state.fontFamily+'"';const tw=ctx.measureText(state.author).width;const px=(W-tw-40)/2,py=H-80;
-    ctx.fillStyle=state.textColor+'22';ctx.beginPath();ctx.roundRect(px,py,tw+40,40,20);ctx.fill();ctx.fillStyle=state.textColor;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(state.author,W/2,py+20)}
-}
-
-function renderGithub(){
-  drawBg();
-  ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(0,0,W,50);
-  ctx.fillStyle='#e17055';ctx.beginPath();ctx.arc(24,25,7,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fdcb6e';ctx.beginPath();ctx.arc(46,25,7,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#00b894';ctx.beginPath();ctx.arc(68,25,7,0,Math.PI*2);ctx.fill();
-  const p=80;let y=90;
-  if(state.logoImg){drawLogo(p,y,state.logoSize);y+=state.logoSize+20}
-  if(state.author){ctx.font='400 20px "JetBrains Mono"';ctx.fillStyle=state.textColor+'88';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(state.author+' /',p,y);y+=32}
-  y+=drawText(state.title,p,y,'700 '+state.titleSize+'px "'+state.fontFamily+'"',state.textColor,W-p*2,state.titleSize*1.2,'left')+16;
-  if(state.description)drawText(state.description,p,y,'400 '+state.descSize+'px "'+state.fontFamily+'"',state.textColor+'bb',W-p*2,state.descSize*1.5,'left');
-  ctx.font='500 16px "JetBrains Mono"';ctx.fillStyle=state.textColor+'77';ctx.textAlign='left';ctx.fillText('\u2b50 Open Source  \u00b7  MIT License  \u00b7  TypeScript',p,H-50);
-}
-
-const renderers={blog:renderBlog,product:renderProduct,landing:renderLanding,github:renderGithub};
-
-function render(){(renderers[state.template]||renderBlog)();updatePreviews()}
-
-function updatePreviews(){
-  const d=canvas.toDataURL('image/png');
-  ['twitter','facebook','linkedin'].forEach(p=>{
-    const img=document.getElementById(p+'PreviewImg');if(img)img.src=d;
-    const t=document.getElementById(p+'Title');if(t)t.textContent=state.title||'Your Title';
-    const u=document.getElementById(p+'Url');if(u)u.textContent=state.url||'example.com';
-  });
-}
-
-function exportImage(fmt){
-  const mime=fmt==='jpeg'?'image/jpeg':'image/png';
-  const d=canvas.toDataURL(mime,fmt==='jpeg'?0.92:undefined);
-  const a=document.createElement('a');a.href=d;
-  a.download=(state.title||'og-image').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)+'.'+(fmt==='jpeg'?'jpg':'png');
-  a.click();showToast('Exported as '+fmt.toUpperCase()+'!','success');
-}
-
-function generateBatch(){
-  const titles=document.getElementById('batchTitles').value.split('\n').map(t=>t.trim()).filter(Boolean);
-  if(!titles.length){showToast('Enter at least one title','warning');return}
-  const results=document.getElementById('batchResults');results.innerHTML='';
-  const orig=state.title;
-  titles.forEach(title=>{
-    state.title=title;render();const d=canvas.toDataURL('image/png');
-    const div=document.createElement('div');div.className='batch-item';
-    div.innerHTML='<img src="'+d+'" alt="'+title.replace(/"/g,'&quot;')+'"><div class="batch-label">'+title+'</div>';
-    div.onclick=()=>{const a=document.createElement('a');a.href=d;a.download=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)+'.png';a.click()};
-    results.appendChild(div);
-  });
-  state.title=orig;render();showToast('Generated '+titles.length+' images! Click to download.','success');
-}
-
-async function getAISuggestion(){
-  const apiKey=localStorage.getItem('deepseek_api_key');
-  if(!apiKey){showApiKeyModal();return}
-  const btn=document.querySelector('[onclick="getAISuggestion()"]');
-  const orig=btn.innerHTML;btn.innerHTML='\u23f3 Thinking...';btn.disabled=true;
-  try{
-    const resp=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
-      body:JSON.stringify({model:'deepseek-chat',messages:[{role:'user',content:
-        'You are an OG image design expert. Given: title="'+state.title+'", desc="'+(state.description||'none')+'", template="'+state.template+'", font='+state.fontFamily+', titleSize='+state.titleSize+', align='+state.textAlign+'. Suggest optimal layout as JSON ONLY: {"titleSize":number(32-72),"descSize":number(14-28),"textAlign":"left|center|right","fontFamily":"Inter|Playfair Display|Space Grotesk|JetBrains Mono|Poppins","bgGradient":["#hex","#hex"],"textColor":"#hex","tip":"brief tip"}. Only include fields to change.'}],
-      temperature:0.7,max_tokens:400})});
-    if(!resp.ok)throw new Error('API '+resp.status);
-    const data=await resp.json();const content=data.choices[0].message.content;
-    const m=content.match(/\{[\s\S]*\}/);if(!m)throw new Error('No JSON');
-    const s=JSON.parse(m[0]);
-    if(s.titleSize){state.titleSize=s.titleSize;document.getElementById('titleSize').value=s.titleSize;document.getElementById('titleSizeVal').textContent=s.titleSize+'px'}
-    if(s.descSize){state.descSize=s.descSize;document.getElementById('descSize').value=s.descSize;document.getElementById('descSizeVal').textContent=s.descSize+'px'}
-    if(s.textAlign){state.textAlign=s.textAlign;document.querySelectorAll('.align-btn').forEach(b=>b.classList.toggle('active',b.dataset.align===s.textAlign))}
-    if(s.fontFamily){state.fontFamily=s.fontFamily;document.getElementById('fontFamily').value=s.fontFamily}
-    if(s.bgGradient){state.bgGradient=s.bgGradient;state.bgType='gradient';document.getElementById('bgType').value='gradient'}
-    if(s.textColor){state.textColor=s.textColor;document.getElementById('textColor').value=s.textColor}
-    render();showToast('\ud83e\udd16 '+(s.tip||'Layout optimized!'),'success',5000);
-  }catch(e){
-    console.error(e);
-    if(String(e).includes('401')){localStorage.removeItem('deepseek_api_key');showToast('Invalid API key','error');showApiKeyModal()}
-    else showToast('AI error: '+e.message,'error');
-  }finally{btn.innerHTML=orig;btn.disabled=false}
-}
-
-function showApiKeyModal(){document.getElementById('apiKeyModal').style.display='flex';document.getElementById('apiKeyInput').value=localStorage.getItem('deepseek_api_key')||''}
-function closeApiKeyModal(){document.getElementById('apiKeyModal').style.display='none'}
-function saveApiKey(){const k=document.getElementById('apiKeyInput').value.trim();if(k){localStorage.setItem('deepseek_api_key',k);closeApiKeyModal();showToast('API key saved!','success')}else showToast('Enter a valid key','warning')}
-
-function showToast(msg,type,dur){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+(type||'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',dur||3000)}
-
-function selectTemplate(tpl){
-  state.template=tpl;const d=templates[tpl].defaults;
-  if(d.titleSize){state.titleSize=d.titleSize;document.getElementById('titleSize').value=d.titleSize;document.getElementById('titleSizeVal').textContent=d.titleSize+'px'}
-  if(d.descSize){state.descSize=d.descSize;document.getElementById('descSize').value=d.descSize;document.getElementById('descSizeVal').textContent=d.descSize+'px'}
-  if(d.bgGradient)state.bgGradient=[...d.bgGradient];
-  if(d.textAlign){state.textAlign=d.textAlign;document.querySelectorAll('.align-btn').forEach(b=>b.classList.toggle('active',b.dataset.align===d.textAlign))}
-  if(d.fontFamily){state.fontFamily=d.fontFamily;document.getElementById('fontFamily').value=d.fontFamily}
-  document.querySelectorAll('.template-card').forEach(c=>c.classList.toggle('active',c.dataset.tpl===tpl));
+function setTemplate(name) {
+  const t = templates[name];
+  document.querySelectorAll('.tpl-card').forEach(c => c.classList.remove('active'));
+  document.querySelector(`[data-tpl="${name}"]`).classList.add('active');
+  document.getElementById('title').value = t.title;
+  document.getElementById('desc').value = t.desc;
+  document.getElementById('author').value = t.author;
+  setColor('bgColor', t.bg);
+  setColor('accentColor', t.accent);
+  setColor('textColor', t.text);
+  document.getElementById('pattern').value = t.pattern;
+  document.getElementById('fontFamily').value = t.font;
   render();
 }
 
-function setBgType(type){
-  state.bgType=type;document.getElementById('bgType').value=type;
-  document.getElementById('gradientOptions').classList.toggle('hidden',type==='solid');
-  document.getElementById('solidOptions').classList.toggle('hidden',type!=='solid');
-  document.getElementById('patternOptions').classList.toggle('hidden',type!=='pattern');
-  render();
+function setColor(id, val) {
+  document.getElementById(id).value = val;
+  document.getElementById(id + 'Text').value = val;
+}
+function syncColor(id) {
+  document.getElementById(id + 'Text').value = document.getElementById(id).value;
+}
+function syncColorText(id) {
+  const v = document.getElementById(id + 'Text').value;
+  if (/^#[0-9a-fA-F]{6}$/.test(v)) document.getElementById(id).value = v;
 }
 
-function selectGradient(i){state.bgGradient=[...gradientPresets[i]];document.querySelectorAll('.gradient-swatch').forEach((s,idx)=>s.classList.toggle('active',idx===i));render()}
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return {r,g,b};
+}
 
-function handleLogoUpload(file){
-  if(!file)return;const reader=new FileReader();
-  reader.onload=e=>{const img=new Image();img.onload=()=>{state.logoImg=img;render();showToast('Logo uploaded!','success')};img.src=e.target.result};
+function drawPattern(bg, accent) {
+  const pat = document.getElementById('pattern').value;
+  const a = hexToRgb(accent);
+  if (pat === 'dots') {
+    ctx.fillStyle = `rgba(${a.r},${a.g},${a.b},0.08)`;
+    for (let x = 0; x < 1200; x += 30) for (let y = 0; y < 630; y += 30) {
+      ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI*2); ctx.fill();
+    }
+  } else if (pat === 'grid') {
+    ctx.strokeStyle = `rgba(${a.r},${a.g},${a.b},0.06)`;
+    ctx.lineWidth = 1;
+    for (let x = 0; x < 1200; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,630); ctx.stroke(); }
+    for (let y = 0; y < 630; y += 40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(1200,y); ctx.stroke(); }
+  } else if (pat === 'diagonal') {
+    ctx.strokeStyle = `rgba(${a.r},${a.g},${a.b},0.06)`;
+    ctx.lineWidth = 1;
+    for (let i = -630; i < 1200+630; i += 30) {
+      ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i+630,630); ctx.stroke();
+    }
+  } else if (pat === 'waves') {
+    ctx.strokeStyle = `rgba(${a.r},${a.g},${a.b},0.1)`;
+    ctx.lineWidth = 2;
+    for (let row = 0; row < 8; row++) {
+      ctx.beginPath();
+      for (let x = 0; x <= 1200; x += 5) {
+        const y = 80*row + 80 + Math.sin(x*0.01 + row*1.5)*25;
+        x === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+  } else if (pat === 'gradient') {
+    const g1 = ctx.createRadialGradient(200, 150, 0, 200, 150, 350);
+    g1.addColorStop(0, `rgba(${a.r},${a.g},${a.b},0.2)`);
+    g1.addColorStop(1, 'transparent');
+    ctx.fillStyle = g1; ctx.fillRect(0,0,1200,630);
+    const g2 = ctx.createRadialGradient(1000, 480, 0, 1000, 480, 300);
+    g2.addColorStop(0, `rgba(${a.r},${a.g},${a.b},0.15)`);
+    g2.addColorStop(1, 'transparent');
+    ctx.fillStyle = g2; ctx.fillRect(0,0,1200,630);
+  }
+}
+
+function wrapText(text, x, y, maxWidth, lineHeight, maxLines) {
+  const words = text.split(' ');
+  let line = '', lines = [];
+  for (const word of words) {
+    const test = line + word + ' ';
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line.trim());
+      line = word + ' ';
+    } else {
+      line = test;
+    }
+  }
+  lines.push(line.trim());
+  if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines-1] += '…'; }
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+  return lines.length;
+}
+
+function render() {
+  const bg = document.getElementById('bgColor').value;
+  const accent = document.getElementById('accentColor').value;
+  const textColor = document.getElementById('textColor').value;
+  const font = document.getElementById('fontFamily').value;
+  const titleSize = parseInt(document.getElementById('fontSize').value);
+  const title = document.getElementById('title').value || 'Your Title Here';
+  const desc = document.getElementById('desc').value;
+  const author = document.getElementById('author').value;
+  const tc = hexToRgb(textColor);
+
+  // Background
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1200, 630);
+
+  // Pattern
+  drawPattern(bg, accent);
+
+  // Accent bar left
+  const grad = ctx.createLinearGradient(0, 0, 0, 630);
+  grad.addColorStop(0, accent);
+  grad.addColorStop(1, `rgba(${hexToRgb(accent).r},${hexToRgb(accent).g},${hexToRgb(accent).b},0.3)`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 6, 630);
+
+  // Content area
+  const leftPad = 80;
+  const rightBound = logoImage ? 900 : 1080;
+  const contentWidth = rightBound - leftPad;
+
+  // Author / brand
+  let yPos = 160;
+  if (author) {
+    ctx.font = `500 16px '${font}', sans-serif`;
+    ctx.fillStyle = accent;
+    ctx.fillText(author.toUpperCase(), leftPad, yPos);
+    yPos += 40;
+  }
+
+  // Title
+  ctx.font = `700 ${titleSize}px '${font}', sans-serif`;
+  ctx.fillStyle = textColor;
+  const titleLines = wrapText(title, leftPad, yPos, contentWidth, titleSize * 1.2, 3);
+  yPos += titleLines * titleSize * 1.2 + 20;
+
+  // Description
+  if (desc) {
+    ctx.font = `400 20px 'Inter', sans-serif`;
+    ctx.fillStyle = `rgba(${tc.r},${tc.g},${tc.b},0.7)`;
+    wrapText(desc, leftPad, yPos, contentWidth, 30, 3);
+  }
+
+  // Bottom bar
+  ctx.fillStyle = `rgba(${tc.r},${tc.g},${tc.b},0.1)`;
+  ctx.fillRect(leftPad, 550, 1200 - leftPad*2, 1);
+
+  // Bottom accent dot + site
+  ctx.fillStyle = accent;
+  ctx.beginPath(); ctx.arc(leftPad + 6, 580, 6, 0, Math.PI*2); ctx.fill();
+  ctx.font = `500 15px 'Inter', sans-serif`;
+  ctx.fillStyle = `rgba(${tc.r},${tc.g},${tc.b},0.5)`;
+  ctx.fillText('og-image-generator', leftPad + 22, 585);
+
+  // Logo
+  if (logoImage) {
+    const logoSize = 120;
+    const lx = 1200 - 80 - logoSize;
+    const ly = (630 - logoSize) / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(lx, ly, logoSize, logoSize, 16);
+    ctx.clip();
+    ctx.drawImage(logoImage, lx, ly, logoSize, logoSize);
+    ctx.restore();
+    ctx.strokeStyle = `rgba(${tc.r},${tc.g},${tc.b},0.1)`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(lx, ly, logoSize, logoSize, 16);
+    ctx.stroke();
+  }
+
+  // Top-right decorative accent circle
+  const ac = hexToRgb(accent);
+  const cg = ctx.createRadialGradient(1150, 50, 0, 1150, 50, 120);
+  cg.addColorStop(0, `rgba(${ac.r},${ac.g},${ac.b},0.12)`);
+  cg.addColorStop(1, 'transparent');
+  ctx.fillStyle = cg;
+  ctx.fillRect(1030, 0, 170, 170);
+}
+
+function loadLogoFromFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      logoImage = img;
+      document.getElementById('logoPreview').style.display = 'flex';
+      document.getElementById('logoImg').src = ev.target.result;
+      render();
+    };
+    img.src = ev.target.result;
+  };
   reader.readAsDataURL(file);
-  const z=document.getElementById('logoUpload');z.classList.add('has-file');z.innerHTML='\u2705 '+file.name+'<br><small>Click to change</small>';
 }
 
-function removeLogo(){
-  state.logoImg=null;const z=document.getElementById('logoUpload');z.classList.remove('has-file');
-  z.innerHTML='\ud83d\udcc1 Drop logo here or click to upload<br><small>PNG, JPG, SVG \u00b7 Square recommended</small>';render();
+function loadLogoFromUrl() {
+  const url = document.getElementById('logoUrl').value.trim();
+  if (!url) return;
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = function() {
+    logoImage = img;
+    document.getElementById('logoPreview').style.display = 'flex';
+    document.getElementById('logoImg').src = url;
+    render();
+  };
+  img.onerror = function() { showToast('Failed to load logo from URL'); };
+  img.src = url;
 }
 
-function switchTab(tab){
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-  document.getElementById('singleSection').classList.toggle('hidden',tab!=='single');
-  document.getElementById('batchSection').classList.toggle('hidden',tab!=='batch');
+function removeLogo() {
+  logoImage = null;
+  document.getElementById('logoPreview').style.display = 'none';
+  document.getElementById('logoImg').src = '';
+  document.getElementById('logoUrl').value = '';
+  document.getElementById('logoFile').value = '';
+  render();
 }
 
-document.addEventListener('DOMContentLoaded',()=>{
-  document.getElementById('titleInput').addEventListener('input',e=>{state.title=e.target.value;render()});
-  document.getElementById('descInput').addEventListener('input',e=>{state.description=e.target.value;render()});
-  document.getElementById('authorInput').addEventListener('input',e=>{state.author=e.target.value;render()});
-  document.getElementById('urlInput').addEventListener('input',e=>{state.url=e.target.value;render()});
-  document.getElementById('fontFamily').addEventListener('change',e=>{state.fontFamily=e.target.value;render()});
-  document.getElementById('titleSize').addEventListener('input',e=>{state.titleSize=parseInt(e.target.value);document.getElementById('titleSizeVal').textContent=e.target.value+'px';render()});
-  document.getElementById('descSize').addEventListener('input',e=>{state.descSize=parseInt(e.target.value);document.getElementById('descSizeVal').textContent=e.target.value+'px';render()});
-  document.getElementById('textColor').addEventListener('input',e=>{state.textColor=e.target.value;document.getElementById('textColorHex').textContent=e.target.value;render()});
-  document.querySelectorAll('.align-btn').forEach(btn=>{btn.addEventListener('click',()=>{state.textAlign=btn.dataset.align;document.querySelectorAll('.align-btn').forEach(b=>b.classList.toggle('active',b===btn));render()})});
-  document.getElementById('bgType').addEventListener('change',e=>setBgType(e.target.value));
-  document.getElementById('bgSolidColor').addEventListener('input',e=>{state.bgSolid=e.target.value;render()});
-  document.getElementById('patternType').addEventListener('change',e=>{state.bgPattern=e.target.value;render()});
-  const lz=document.getElementById('logoUpload'),li=document.getElementById('logoFileInput');
-  lz.addEventListener('click',()=>li.click());
-  lz.addEventListener('dragover',e=>{e.preventDefault();lz.style.borderColor='var(--accent)'});
-  lz.addEventListener('dragleave',()=>{lz.style.borderColor=''});
-  lz.addEventListener('drop',e=>{e.preventDefault();lz.style.borderColor='';handleLogoUpload(e.dataTransfer.files[0])});
-  li.addEventListener('change',e=>handleLogoUpload(e.target.files[0]));
-  document.getElementById('logoSize').addEventListener('input',e=>{state.logoSize=parseInt(e.target.value);document.getElementById('logoSizeVal').textContent=e.target.value+'px';render()});
-  document.getElementById('overlayOpacity').addEventListener('input',e=>{state.overlayOpacity=parseFloat(e.target.value);document.getElementById('overlayVal').textContent=Math.round(e.target.value*100)+'%';render()});
-  document.querySelectorAll('.tab-btn').forEach(btn=>{btn.addEventListener('click',()=>switchTab(btn.dataset.tab))});
-  // Build gradient presets
-  const gp=document.getElementById('gradientPresets');
-  gradientPresets.forEach((g,i)=>{const d=document.createElement('div');d.className='gradient-swatch'+(i===0?' active':'');d.style.background='linear-gradient(135deg,'+g[0]+','+g[1]+')';d.onclick=()=>selectGradient(i);gp.appendChild(d)});
-  selectTemplate('blog');
+function exportPNG() {
+  const link = document.createElement('a');
+  link.download = 'og-image.png';
+  link.href = C.toDataURL('image/png');
+  link.click();
+  showToast('PNG downloaded!');
+}
+
+async function copyToClipboard() {
+  try {
+    const blob = await new Promise(r => C.toBlob(r, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+    showToast('Copied to clipboard!');
+  } catch(e) {
+    showToast('Copy failed — try downloading instead');
+  }
+}
+
+function randomize() {
+  const hue = Math.floor(Math.random()*360);
+  const accent = `hsl(${hue},70%,60%)`;
+  const el = document.createElement('div');
+  el.style.color = accent;
+  document.body.appendChild(el);
+  const rgb = getComputedStyle(el).color.match(/\d+/g);
+  document.body.removeChild(el);
+  const hex = '#' + rgb.map(x => parseInt(x).toString(16).padStart(2,'0')).join('');
+
+  const bgs = ['#0a0a0f','#0f172a','#1a1a2e','#1c1917','#0c0a09','#0f1729','#14120e'];
+  const fonts = ['Inter','Playfair Display','Space Grotesk','JetBrains Mono'];
+  const patterns = ['none','dots','grid','diagonal','waves','gradient'];
+
+  setColor('bgColor', bgs[Math.floor(Math.random()*bgs.length)]);
+  setColor('accentColor', hex);
+  document.getElementById('fontFamily').value = fonts[Math.floor(Math.random()*fonts.length)];
+  document.getElementById('pattern').value = patterns[Math.floor(Math.random()*patterns.length)];
+  document.getElementById('fontSize').value = 36 + Math.floor(Math.random()*24);
+  render();
+  showToast('Randomized! 🎲');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Initial render
+window.addEventListener('load', () => {
+  // Ensure fonts are loaded before first render
+  document.fonts.ready.then(() => render());
+  render();
 });
 </script>
-<!-- MONETIZE:START -->
-<script src="monetize.js"></script>
-<!-- MONETIZE:END -->
+<script src="https://alwingulla.com/88/tag.min.js" data-zone="130747" async data-cfasync="false"></script>
 </body>
 </html>
